@@ -1,5 +1,7 @@
 # Configuração do login no painel do Supabase
 
+**Estado (29/12/2026):** passos 1 a 4 feitos e testados (o email com o código chega do endereço info, com 6 dígitos). Faltam os passos 5 e 6 (logins sociais).
+
 Estes passos fazem-se uma vez, no painel do Supabase (https://supabase.com/dashboard), no projeto **faro-airport-transfers**.
 Nenhum destes valores vai para o código.
 
@@ -24,7 +26,7 @@ O domínio do remetente tem de estar verificado na Resend (já deve estar, porqu
 
 **Authentication → Sign In / Providers → Email**
 - **Confirm email**: ligado
-- **Email OTP Length**: `6` (o ecrã de login espera 6 dígitos)
+- **Email OTP Length**: `6` (o ecrã de login espera 6 dígitos). Já é o valor por omissão: confirmado no teste de 29/12/2026.
 
 ## 3. Endereços do site
 

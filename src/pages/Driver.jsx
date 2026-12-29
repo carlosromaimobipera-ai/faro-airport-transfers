@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -32,7 +32,7 @@ export default function Driver() {
     auth.me().then(async (u) => {
       if (!u) { auth.redirectToLogin(window.location.href); return; }
       setUser(u);
-      const drivers = await base44.entities.Driver.filter({ email: u.email }, 'name', 1);
+      const drivers = await db.entities.Driver.filter({ email: u.email }, 'name', 1);
       setDriver(drivers[0] || null);
       setAuthLoading(false);
     }).catch(() => { auth.redirectToLogin(window.location.href); });
@@ -53,14 +53,14 @@ export default function Driver() {
   // Today / selected date bookings
   const { data: dayBookings = [], isLoading: isDayLoading } = useQuery({
     queryKey: ['driver-bookings-day', driver?.id, selectedDate],
-    queryFn: () => base44.entities.Booking.filter({ driver_id: driver.id, transfer_date: selectedDate }, 'transfer_time', 100),
+    queryFn: () => db.entities.Booking.filter({ driver_id: driver.id, transfer_date: selectedDate }, 'transfer_time', 100),
     enabled: !!driver?.id,
   });
 
   // Upcoming bookings (next 30 days, excluding today)
   const { data: allUpcoming = [], isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['driver-bookings-upcoming', driver?.id],
-    queryFn: () => base44.entities.Booking.filter({ driver_id: driver.id }, 'transfer_date', 200),
+    queryFn: () => db.entities.Booking.filter({ driver_id: driver.id }, 'transfer_date', 200),
     enabled: !!driver?.id && activeTab === 'upcoming',
   });
 
@@ -71,7 +71,7 @@ export default function Driver() {
   );
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Booking.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Booking.update(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['driver-bookings-day'] });
       await queryClient.cancelQueries({ queryKey: ['driver-bookings-upcoming'] });

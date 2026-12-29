@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { MapContainer, Marker, Popup, Circle } from 'react-leaflet';
 import BasemapTiles from '@/components/maps/BasemapTiles';
 import { subHours, parseISO, format } from 'date-fns';
@@ -48,18 +48,18 @@ function createDriverIcon(name, isActive) {
 export default function LiveDriverMap() {
   const { data: locations = [], isLoading, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['driver-locations-live'],
-    queryFn: () => base44.entities.DriverLocation.list('-recorded_at', 500),
+    queryFn: () => db.entities.DriverLocation.list('-recorded_at', 500),
     refetchInterval: 20_000,
   });
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers-all'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
   });
 
   const { data: activeBookings = [] } = useQuery({
     queryKey: ['bookings-in-progress'],
-    queryFn: () => base44.entities.Booking.filter({ status: 'in_progress' }, '-transfer_date', 50),
+    queryFn: () => db.entities.Booking.filter({ status: 'in_progress' }, '-transfer_date', 50),
     refetchInterval: 30_000,
   });
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { safeReturnTo } from '@/lib/authReturnTo';
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export default function Login() {
         const link = `${window.location.origin}/login?email=${encodeURIComponent(email)}&verify=true`;
         // Enviar o código OTP de 6 dígitos (não apenas o link de verificação)
         auth.resendOtp(email).catch(() => {});
-        base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
+        db.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
       } else {
         setError(msg);
       }
@@ -70,7 +70,7 @@ export default function Login() {
       await auth.resendOtp(email);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/login?email=${encodeURIComponent(email)}&verify=true`;
-      base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
+      db.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
       toast({ title: "Code sent", description: "Check your email for the new code." });
     } catch (err) {
       setError(err.message || "Failed to resend code");

@@ -3,7 +3,7 @@
 // Descrição curta em português e inglês (outros idiomas usam a inglesa).
 
 import { Waves, Mountain, Landmark, Trees, Wine, Store } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 
 export const CATEGORIES = {
   beach: { key: 'cat_beach', icon: Waves, chip: 'bg-sky-100 text-sky-700', dot: '#0ea5e9' },
@@ -217,7 +217,7 @@ export async function fetchRouteDistanceKm(points) {
   const valid = (points || []).filter(p => Number.isFinite(p?.lat) && Number.isFinite(p?.lng));
   if (valid.length < 2) return null;
   try {
-    const res = await base44.functions.invoke('calculateDistance', {
+    const res = await db.functions.invoke('calculateDistance', {
       points: valid.map(p => ({ lat: p.lat, lng: p.lng })),
     });
     return res.data?.distance_km || null;

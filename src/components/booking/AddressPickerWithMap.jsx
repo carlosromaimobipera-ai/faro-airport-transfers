@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { MapPin, Search, Loader2, CheckCircle2 } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 
 function loadGoogleMaps(apiKey) {
   if (window.google?.maps) return Promise.resolve();
@@ -34,7 +34,7 @@ export default function AddressPickerWithMap({ label, value, onChange, placehold
 
   // Load API key and Google Maps
   useEffect(() => {
-    base44.functions.invoke('getGoogleApiKey', {}).then(res => {
+    db.functions.invoke('getGoogleApiKey', {}).then(res => {
       if (res.data?.apiKey) {
         setApiKey(res.data.apiKey);
         loadGoogleMaps(res.data.apiKey).then(() => setReady(true)).catch(err => {

@@ -8,7 +8,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Download, Loader2, MapPin, Calendar, Clock, Car, Euro, Users, Luggage, Phone, Mail, User, Plane, StickyNote, FileText, CheckCircle2, XCircle, CreditCard, Pencil, Save, X, Send } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';

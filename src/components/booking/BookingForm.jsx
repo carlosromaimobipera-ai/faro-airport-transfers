@@ -25,7 +25,7 @@ import { hourlyPrice, stopsPrice, HOURLY_RATE, STOP_HOURLY_RATE } from '@/lib/ex
 import { useQuery } from '@tanstack/react-query';
 
 const HAS_PLACES_KEY = !!import.meta.env.VITE_GOOGLE_PLACES_API_KEY;
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { useNavigate } from 'react-router-dom';
 import PayPalButton from './PayPalButton';
 import { useLang } from '@/lib/LanguageContext';
@@ -105,7 +105,7 @@ export default function BookingForm({ initialOrigin = '', initialDestination = '
       return approximateDistance(oLat, oLng, dLat, dLng);
     };
 
-    base44.functions.invoke('calculateDistance', {
+    db.functions.invoke('calculateDistance', {
       origin_lat: oLat,
       origin_lng: oLng,
       destination_lat: dLat,
@@ -272,7 +272,7 @@ export default function BookingForm({ initialOrigin = '', initialDestination = '
       ? [`Chauffeur por hora — ${hours} × ${HOURLY_RATE}€/hora (até 30 km por hora incluídos)`, form.notes].filter(Boolean).join(' · ')
       : [`Transfer + day trip — paragens: ${stopsLabel} (${STOP_HOURLY_RATE}€/hora por paragem)`, `Transfer ${transferPrice}€ + paragens ${stopsTotal}€`, form.notes].filter(Boolean).join(' · ');
 
-    const booking = await base44.entities.Booking.create({
+    const booking = await db.entities.Booking.create({
       booking_ref: generateBookingRef(),
       customer_name: form.customer_name,
       customer_email: form.customer_email,
@@ -334,7 +334,7 @@ export default function BookingForm({ initialOrigin = '', initialDestination = '
       language: lang,
     };
 
-    const outbound = await base44.entities.Booking.create({
+    const outbound = await db.entities.Booking.create({
       ...commonFields,
       booking_ref: outboundRef,
       origin: originName,
@@ -353,7 +353,7 @@ export default function BookingForm({ initialOrigin = '', initialDestination = '
 
     let returnBooking = null;
     if (isRoundTrip) {
-      returnBooking = await base44.entities.Booking.create({
+      returnBooking = await db.entities.Booking.create({
         ...commonFields,
         booking_ref: returnRef,
         origin: destName,

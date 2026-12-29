@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Car, ChevronDown } from 'lucide-react';
 
@@ -16,7 +16,7 @@ export default function VehicleSelector({ driver, onUpdated }) {
   const [open, setOpen] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: (vehicle_type) => base44.entities.Driver.update(driver.id, { vehicle_type }),
+    mutationFn: (vehicle_type) => db.entities.Driver.update(driver.id, { vehicle_type }),
     onSuccess: (_data, vehicle_type) => {
       queryClient.invalidateQueries({ queryKey: ['driver'] });
       onUpdated?.(vehicle_type);

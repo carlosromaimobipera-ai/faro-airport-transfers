@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
@@ -95,12 +95,12 @@ export default function Confirmation() {
       return;
     }
     // Use public backend function — works for both guests and logged-in users
-    const fetchOutbound = base44.functions.invoke('getBookingPublic', { booking_id: bookingId, booking_ref: bookingRef })
+    const fetchOutbound = db.functions.invoke('getBookingPublic', { booking_id: bookingId, booking_ref: bookingRef })
       .then(res => setBooking(res.data?.booking || null))
       .catch(() => setBooking(null));
 
     const fetchReturn = (returnId && returnRef)
-      ? base44.functions.invoke('getBookingPublic', { booking_id: returnId, booking_ref: returnRef })
+      ? db.functions.invoke('getBookingPublic', { booking_id: returnId, booking_ref: returnRef })
           .then(res => setReturnBooking(res.data?.booking || null))
           .catch(() => setReturnBooking(null))
       : Promise.resolve();

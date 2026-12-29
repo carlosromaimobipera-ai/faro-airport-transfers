@@ -3,7 +3,7 @@ import { Star, Quote, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-rea
 import { useLang } from '@/lib/LanguageContext';
 import { t } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { format } from 'date-fns';
 
 const STATIC_REVIEWS = [
@@ -37,7 +37,7 @@ export default function ReviewsSection({ routeFilter = '' }) {
 
   const { data: dbReviews = [] } = useQuery({
     queryKey: ['reviews-public'],
-    queryFn: () => base44.entities.Review.list('-created_date', 12),
+    queryFn: () => db.entities.Review.list('-created_date', 12),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,

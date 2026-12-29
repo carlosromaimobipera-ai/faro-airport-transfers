@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { getEffectiveDistance } from '@/lib/transferData';
 
 // Distância por estrada entre dois pontos (fallback para distância estimada)
@@ -17,7 +17,7 @@ export function useRouteDistance(originCoords, destinationCoords) {
     setIsLoadingDistance(true);
     setDistance(null);
 
-    base44.functions.invoke('calculateDistance', {
+    db.functions.invoke('calculateDistance', {
       origin_lat: originCoords.lat,
       origin_lng: originCoords.lng,
       destination_lat: destinationCoords.lat,

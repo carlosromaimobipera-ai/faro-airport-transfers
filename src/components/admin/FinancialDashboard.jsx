@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -35,12 +35,12 @@ export default function FinancialDashboard() {
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ['bookings-financial'],
-    queryFn: () => base44.entities.Booking.list('-transfer_date', 1000),
+    queryFn: () => db.entities.Booking.list('-transfer_date', 1000),
   });
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers-financial'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
   });
 
   // ── KPIs ─────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 // Gera a migração SQL do Supabase a partir dos esquemas do Base44 (base44/entities/*.jsonc).
 // Uso: node scripts/gen-schema.mjs > supabase/migrations/<data>_esquema_inicial.sql
+//      node scripts/gen-schema.mjs --client > src/api/schema.js
 import fs from "node:fs";
 import path from "node:path";
 
@@ -53,6 +54,14 @@ function rule(r) {
 
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".jsonc")).sort();
 const out = [];
+const BASE_COLUMNS = { id: "text", created_date: "timestamptz", updated_date: "timestamptz", created_by_id: "text", created_by: "text" };
+// Mapa entidade → tabela/colunas para o site (src/api/schema.js)
+const clientMap = {
+  User: {
+    table: "profiles",
+    columns: { id: "uuid", email: "text", full_name: "text", role: "text", phone: "text", account_deleted: "boolean", base44_id: "text", created_date: "timestamptz", updated_date: "timestamptz" },
+  },
+};
 const policies = [];
 
 out.push(`-- Esquema inicial gerado a partir de base44/entities (scripts/gen-schema.mjs). Não editar à mão.
@@ -121,6 +130,17 @@ for (const f of files) {
   const e = JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8"));
   if (e.name === "User") continue; // tratado na tabela profiles
   const table = snake(e.name);
+  clientMap[e.name] = {
+    table,
+    columns: {
+      ...BASE_COLUMNS,
+      ...Object.fromEntries(
+        Object.entries(e.properties || {})
+          .filter(([n]) => !(SKIP[e.name] || []).includes(n))
+          .map(([n, p]) => [n, sqlType(p)])
+      ),
+    },
+  };
   const req = new Set(e.required || []);
   const cols = [
     "  id text primary key default gen_random_uuid()::text",
@@ -178,4 +198,10 @@ create index review_booking_id_idx on public.review (booking_id);
 ${policies.join("\n")}
 `);
 
-console.log(out.join("\n"));
+if (process.argv.includes("--client")) {
+  console.log(`// Gerado por scripts/gen-schema.mjs --client a partir de base44/entities. Não editar à mão.
+// Entidade do Base44 → tabela e colunas no Supabase (usado por src/api/db.js).
+export const SCHEMA = ${JSON.stringify(clientMap, null, 2)};`);
+} else {
+  console.log(out.join("\n"));
+}

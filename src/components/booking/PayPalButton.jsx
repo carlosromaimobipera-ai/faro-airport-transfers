@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PayPalScriptProvider, PayPalButtons, FUNDING } from '@paypal/react-paypal-js';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { useLang } from '@/lib/LanguageContext';
 
 const PAYPAL_LOCALES = {
@@ -18,7 +18,7 @@ export default function PayPalButton({ amount, onSuccess, onError, fundingSource
   const [clientId, setClientId] = useState(null);
 
   useEffect(() => {
-    base44.functions.invoke('getPaypalClientId', {}).then(res => {
+    db.functions.invoke('getPaypalClientId', {}).then(res => {
       setClientId(res.data.clientId);
     }).catch(() => {
       onError('Erro ao carregar PayPal. Por favor tente mais tarde.');
@@ -27,7 +27,7 @@ export default function PayPalButton({ amount, onSuccess, onError, fundingSource
 
   const createOrder = async () => {
     setLoading(true);
-    const res = await base44.functions.invoke('createPaypalOrder', {
+    const res = await db.functions.invoke('createPaypalOrder', {
       amount,
       currency: 'EUR',
       description: 'Transfer Algarvestar',
@@ -38,7 +38,7 @@ export default function PayPalButton({ amount, onSuccess, onError, fundingSource
 
   const onApprove = async (data) => {
     setLoading(true);
-    const res = await base44.functions.invoke('capturePaypalOrder', {
+    const res = await db.functions.invoke('capturePaypalOrder', {
       orderId: data.orderID,
     });
     setLoading(false);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 
 // Interval in ms between GPS saves
 const TRACKING_INTERVAL_MS = 15_000; // 15 seconds
@@ -51,7 +51,7 @@ export function useGpsTracking({ driver, activeBookings = [] }) {
     const booking = getActiveBookingForTracking();
     lastPositionRef.current = position;
 
-    await base44.entities.DriverLocation.create({
+    await db.entities.DriverLocation.create({
       driver_id: driver.id,
       driver_name: driver.name,
       booking_id: booking?.id || null,

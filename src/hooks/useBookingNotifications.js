@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 
 /**
  * Hook que subscreve reservas em tempo real e envia notificação push no browser
@@ -18,7 +18,7 @@ export function useBookingNotifications(enabled = true) {
       Notification.requestPermission();
     }
 
-    const unsubscribe = base44.entities.Booking.subscribe((event) => {
+    const unsubscribe = db.entities.Booking.subscribe((event) => {
       if (event.type !== 'create') return;
       // Ignora o primeiro carregamento (já existentes)
       if (isFirstLoad.current) return;

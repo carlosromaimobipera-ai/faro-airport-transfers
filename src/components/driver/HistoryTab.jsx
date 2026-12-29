@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CheckCircle2, MapPin, Gauge } from 'lucide-react';
 import { format } from 'date-fns';
@@ -9,7 +9,7 @@ import { pt } from 'date-fns/locale';
 export default function HistoryTab({ driver }) {
   const { data: completedBookings = [], isLoading } = useQuery({
     queryKey: ['driver-history', driver?.id],
-    queryFn: () => base44.entities.Booking.filter({ driver_id: driver.id, status: 'completed' }, '-transfer_date', 200),
+    queryFn: () => db.entities.Booking.filter({ driver_id: driver.id, status: 'completed' }, '-transfer_date', 200),
     enabled: !!driver?.id,
   });
 

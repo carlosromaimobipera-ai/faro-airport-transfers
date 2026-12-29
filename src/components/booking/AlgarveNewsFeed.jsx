@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Calendar, MapPin, ExternalLink, Wind, Droplets, ArrowRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt, enGB, es, fr, de, nl } from 'date-fns/locale';
@@ -174,13 +174,13 @@ export default function AlgarveNewsFeed() {
 
   const { data: events = [] } = useQuery({
     queryKey: ['algarve-events'],
-    queryFn: () => base44.entities.AlgarveNews.filter({ active: true, data_source: 'google_calendar' }, 'date_from', 10),
+    queryFn: () => db.entities.AlgarveNews.filter({ active: true, data_source: 'google_calendar' }, 'date_from', 10),
     staleTime: 1000 * 60 * 30,
   });
 
   const { data: news = [] } = useQuery({
     queryKey: ['algarve-news', lang],
-    queryFn: () => base44.entities.AlgarveNews.filter({ active: true, data_source: 'manual', lang }, '-created_date', 6),
+    queryFn: () => db.entities.AlgarveNews.filter({ active: true, data_source: 'manual', lang }, '-created_date', 6),
     staleTime: 1000 * 60 * 30,
   });
 

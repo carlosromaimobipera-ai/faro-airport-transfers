@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Star, ExternalLink, MessageSquare } from 'lucide-react';
 
@@ -21,7 +21,7 @@ function StarDisplay({ rating, size = 'sm' }) {
 export default function ReviewsStats() {
   const { data: reviews = [] } = useQuery({
     queryKey: ['reviews'],
-    queryFn: () => base44.entities.Review.list('-created_date', 500),
+    queryFn: () => db.entities.Review.list('-created_date', 500),
   });
 
   if (reviews.length === 0) {

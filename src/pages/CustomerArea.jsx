@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -52,7 +52,7 @@ export default function CustomerArea() {
   const loadBookings = async (email) => {
     setBookingsLoading(true);
     // Fetch all bookings where customer_email matches
-    const all = await base44.entities.Booking.filter({ customer_email: email }, '-transfer_date', 200);
+    const all = await db.entities.Booking.filter({ customer_email: email }, '-transfer_date', 200);
     setBookings(all);
     setBookingsLoading(false);
   };
@@ -68,7 +68,7 @@ export default function CustomerArea() {
   // Subscribe to real-time booking changes
   useEffect(() => {
     if (!user) return;
-    const unsubscribe = base44.entities.Booking.subscribe((event) => {
+    const unsubscribe = db.entities.Booking.subscribe((event) => {
       if (event.data?.customer_email?.toLowerCase() !== user.email?.toLowerCase()) return;
       if (event.type === 'create') {
         setBookings(prev => [event.data, ...prev]);

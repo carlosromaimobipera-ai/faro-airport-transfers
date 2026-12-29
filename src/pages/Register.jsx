@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { safeReturnTo } from '@/lib/authReturnTo';
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export default function Register() {
       setShowOtp(true);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/register?email=${encodeURIComponent(email)}&verify=true`;
-      base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
+      db.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
     } catch (err) {
       setError(err.message || "Registration failed");
     } finally {
@@ -89,7 +89,7 @@ export default function Register() {
       await auth.resendOtp(email);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/register?email=${encodeURIComponent(email)}&verify=true`;
-      base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
+      db.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
       toast({
         title: "Code sent",
         description: "Check your email for the new code.",

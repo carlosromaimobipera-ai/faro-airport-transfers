@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,11 +36,11 @@ export default function UsersManager() {
 
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ['users'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: () => db.entities.User.list(),
   });
 
   const deleteUserMutation = useMutation({
-    mutationFn: (id) => base44.entities.User.delete(id),
+    mutationFn: (id) => db.entities.User.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setDeleteTarget(null);
@@ -48,7 +48,7 @@ export default function UsersManager() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.User.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.User.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setEditTarget(null);
@@ -75,7 +75,7 @@ export default function UsersManager() {
     setIsLoading(true);
     try {
       const role = inviteData.role === 'admin' ? 'admin' : 'user';
-      await base44.users.inviteUser(inviteData.email, role);
+      await db.users.inviteUser(inviteData.email, role);
       setSuccess(`Convite enviado para ${inviteData.email}`);
       setInviteData({ email: '', role: 'user' });
       setTimeout(() => { setIsOpen(false); setSuccess(''); }, 2500);
@@ -101,10 +101,10 @@ export default function UsersManager() {
 
         // Promover a admin se selecionado — register() cria sempre como 'user'
         if (createData.role === 'admin') {
-          const allUsers = await base44.entities.User.list();
+          const allUsers = await db.entities.User.list();
           const newUser = allUsers.find(u => u.email?.toLowerCase() === createData.email.toLowerCase());
           if (newUser) {
-            await base44.entities.User.update(newUser.id, { role: 'admin' });
+            await db.entities.User.update(newUser.id, { role: 'admin' });
           }
         }
 

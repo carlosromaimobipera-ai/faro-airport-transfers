@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { auth } from '@/lib/auth';
 import { useBookingNotifications } from '@/hooks/useBookingNotifications';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -93,7 +93,7 @@ export default function Admin() {
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ['bookings-admin'],
-    queryFn: () => base44.entities.Booking.list('-transfer_date', 500),
+    queryFn: () => db.entities.Booking.list('-transfer_date', 500),
     enabled: !!user,
   });
 
@@ -101,7 +101,7 @@ export default function Admin() {
   const { data: searchBookings = [], isLoading: isSearchLoading } = useQuery({
     queryKey: ['bookings-admin-search', debouncedSearch],
     queryFn: async () => {
-      const page = await base44.entities.Booking.filter({
+      const page = await db.entities.Booking.filter({
         $or: [
           { customer_name: { $regex: debouncedSearch, $options: 'i' } },
           { customer_email: { $regex: debouncedSearch, $options: 'i' } },
@@ -120,13 +120,13 @@ export default function Admin() {
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
     enabled: !!user,
   });
 
   const { data: unavailabilities = [] } = useQuery({
     queryKey: ['driver-unavailabilities'],
-    queryFn: () => base44.entities.DriverUnavailability.list('-date_from', 500),
+    queryFn: () => db.entities.DriverUnavailability.list('-date_from', 500),
     enabled: !!user,
   });
 
@@ -140,7 +140,7 @@ export default function Admin() {
   };
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Booking.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Booking.update(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['bookings-admin'] });
       const prev = queryClient.getQueryData(['bookings-admin']);
@@ -200,7 +200,7 @@ export default function Admin() {
   const hasFilters = filterStatus !== 'all' || filterPayment !== 'all' || filterDateFrom || filterDateTo || search || includePast;
 
   const exportCSV = async () => {
-    const res = await base44.functions.invoke('exportBookingsCSV', {});
+    const res = await db.functions.invoke('exportBookingsCSV', {});
     const blob = new Blob([res.data], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,13 +89,13 @@ export default function PriceRulesManager() {
 
   const { data: rules = [], isLoading } = useQuery({
     queryKey: ['price-rules'],
-    queryFn: () => base44.entities.PriceRule.list('priority', 200),
+    queryFn: () => db.entities.PriceRule.list('priority', 200),
   });
 
   const saveMutation = useMutation({
     mutationFn: (data) => editing
-      ? base44.entities.PriceRule.update(editing.id, data)
-      : base44.entities.PriceRule.create(data),
+      ? db.entities.PriceRule.update(editing.id, data)
+      : db.entities.PriceRule.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['price-rules'] });
       setOpen(false);
@@ -103,12 +103,12 @@ export default function PriceRulesManager() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.PriceRule.delete(id),
+    mutationFn: (id) => db.entities.PriceRule.delete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['price-rules'] }),
   });
 
   const toggleMutation = useMutation({
-    mutationFn: ({ id, active }) => base44.entities.PriceRule.update(id, { active }),
+    mutationFn: ({ id, active }) => db.entities.PriceRule.update(id, { active }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['price-rules'] }),
   });
 

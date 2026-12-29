@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,9 +39,9 @@ export default function CustomerArea() {
   const { containerRef, isPulling } = usePullToRefresh(handleRefresh);
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
+    auth.isAuthenticated().then(async (authed) => {
       if (authed) {
-        const me = await base44.auth.me();
+        const me = await auth.me();
         setUser(me);
         loadBookings(me.email);
       }
@@ -57,11 +58,11 @@ export default function CustomerArea() {
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(window.location.pathname);
+    auth.redirectToLogin(window.location.pathname);
   };
 
   const handleLogout = () => {
-    base44.auth.logout('/area-cliente');
+    auth.logout('/area-cliente');
   };
 
   // Subscribe to real-time booking changes

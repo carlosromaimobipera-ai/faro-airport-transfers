@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ShieldOff, CheckCircle2 } from 'lucide-react';
@@ -37,7 +38,7 @@ export default function ClearPersonalDataSection({ userEmail }) {
       })
     ));
     // Also update the user profile
-    await base44.auth.updateMe({ full_name: 'Anónimo', phone: '' });
+    await auth.updateMe({ full_name: 'Anónimo', phone: '' });
     setIsClearing(false);
     setDone(true);
     setShowDialog(false);

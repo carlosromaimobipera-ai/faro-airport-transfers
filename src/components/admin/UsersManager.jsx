@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -94,9 +95,9 @@ export default function UsersManager() {
     if (createData.password.length < 8) { setError('A palavra-passe deve ter pelo menos 8 caracteres'); return; }
     setIsLoading(true);
     try {
-      await base44.auth.register({ email: createData.email, password: createData.password });
+      await auth.register({ email: createData.email, password: createData.password });
         // Enviar o código OTP de 6 dígitos imediatamente para o email do novo utilizador
-        try { await base44.auth.resendOtp(createData.email); } catch (_e) {}
+        try { await auth.resendOtp(createData.email); } catch (_e) {}
 
         // Promover a admin se selecionado — register() cria sempre como 'user'
         if (createData.role === 'admin') {

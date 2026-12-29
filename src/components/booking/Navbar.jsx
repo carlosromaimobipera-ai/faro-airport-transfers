@@ -7,7 +7,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import CurrencySwitcher from './CurrencySwitcher';
 import { useLang } from '@/lib/LanguageContext';
 import { t } from '@/lib/i18n';
-import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -16,9 +16,9 @@ export default function Navbar() {
   const { lang } = useLang();
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
+    auth.isAuthenticated().then(async (authed) => {
       if (authed) {
-        const me = await base44.auth.me();
+        const me = await auth.me();
         setUser(me);
       }
     });
@@ -71,7 +71,7 @@ export default function Navbar() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => base44.auth.logout('/')}
+              onClick={() => auth.logout('/')}
               className={cn("gap-1.5 ml-1 lg:ml-2 px-2", scrolled ? "text-foreground" : "text-white/90 hover:text-white hover:bg-white/10")}
             >
               <LogOut className="w-4 h-4" /> <span className="hidden xl:inline">{t(lang, 'customer_logout')}</span>
@@ -80,7 +80,7 @@ export default function Navbar() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => base44.auth.redirectToLogin(window.location.pathname)}
+              onClick={() => auth.redirectToLogin(window.location.pathname)}
               className={cn("gap-1.5 ml-1 lg:ml-2 px-2", scrolled ? "text-foreground" : "text-white/90 hover:text-white hover:bg-white/10")}
             >
               <LogIn className="w-4 h-4" /> <span className="hidden xl:inline">Login</span>
@@ -117,14 +117,14 @@ export default function Navbar() {
           </Link>
           {user ? (
             <button
-              onClick={() => base44.auth.logout('/')}
+              onClick={() => auth.logout('/')}
               className="flex items-center gap-2 text-sm font-medium py-2 text-destructive"
             >
               <LogOut className="w-4 h-4" /> {t(lang, 'customer_logout')}
             </button>
           ) : (
             <button
-              onClick={() => base44.auth.redirectToLogin(window.location.pathname)}
+              onClick={() => auth.redirectToLogin(window.location.pathname)}
               className="flex items-center gap-2 text-sm font-medium py-2 text-primary"
             >
               <LogIn className="w-4 h-4" /> Login

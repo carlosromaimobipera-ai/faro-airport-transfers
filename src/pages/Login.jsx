@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { auth } from '@/lib/auth';
+import { safeReturnTo } from '@/lib/authReturnTo';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,8 +27,8 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await base44.auth.loginViaEmailPassword(email, password);
-      window.location.href = "/";
+      await auth.loginViaEmailPassword(email, password);
+      window.location.href = safeReturnTo();
     } catch (err) {
       const msg = err.message || "Invalid email or password";
       if (/verif|unverified|not verified|email.*verif/i.test(msg)) {
@@ -35,7 +37,7 @@ export default function Login() {
         const lang = localStorage.getItem('lang') || 'en';
         const link = `${window.location.origin}/login?email=${encodeURIComponent(email)}&verify=true`;
         // Enviar o código OTP de 6 dígitos (não apenas o link de verificação)
-        base44.auth.resendOtp(email).catch(() => {});
+        auth.resendOtp(email).catch(() => {});
         base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
       } else {
         setError(msg);
@@ -50,11 +52,11 @@ export default function Login() {
     setError("");
     setVerifying(true);
     try {
-      const result = await base44.auth.verifyOtp({ email, otpCode });
+      const result = await auth.verifyOtp({ email, otpCode });
       if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
+        auth.setToken(result.access_token);
       }
-      window.location.href = "/";
+      window.location.href = safeReturnTo();
     } catch (err) {
       setError(err.message || "Invalid verification code");
     } finally {
@@ -65,7 +67,7 @@ export default function Login() {
   const handleResend = async () => {
     setError("");
     try {
-      await base44.auth.resendOtp(email);
+      await auth.resendOtp(email);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/login?email=${encodeURIComponent(email)}&verify=true`;
       base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
@@ -75,10 +77,10 @@ export default function Login() {
     }
   };
 
-  const handleGoogle = () => base44.auth.loginWithProvider("google", "/");
-  const handleMicrosoft = () => base44.auth.loginWithProvider("microsoft", "/");
-  const handleFacebook = () => base44.auth.loginWithProvider("facebook", "/");
-  const handleApple = () => base44.auth.loginWithProvider("apple", "/");
+  const handleGoogle = () => auth.loginWithProvider("google", safeReturnTo());
+  const handleMicrosoft = () => auth.loginWithProvider("microsoft", safeReturnTo());
+  const handleFacebook = () => auth.loginWithProvider("facebook", safeReturnTo());
+  const handleApple = () => auth.loginWithProvider("apple", safeReturnTo());
 
   return (
     <AuthLayout

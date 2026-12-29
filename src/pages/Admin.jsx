@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { useBookingNotifications } from '@/hooks/useBookingNotifications';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Card, CardContent } from "@/components/ui/card";
@@ -82,12 +83,12 @@ export default function Admin() {
   }, [search]);
 
   useEffect(() => {
-    base44.auth.me().then(u => {
-      if (!u) { base44.auth.redirectToLogin(window.location.href); return; }
+    auth.me().then(u => {
+      if (!u) { auth.redirectToLogin(window.location.href); return; }
       if (u.role !== 'admin') { navigate('/'); return; }
       setUser(u);
       setAuthLoading(false);
-    }).catch(() => { base44.auth.redirectToLogin(window.location.href); });
+    }).catch(() => { auth.redirectToLogin(window.location.href); });
   }, []);
 
   const { data: bookings = [], isLoading } = useQuery({

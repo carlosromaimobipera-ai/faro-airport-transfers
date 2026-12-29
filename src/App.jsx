@@ -38,6 +38,13 @@ const TransferSeville = lazy(() => import('@/pages/TransferSeville'));
 const ChauffeurPerHour = lazy(() => import('@/pages/ChauffeurPerHour'));
 const TransferDayTrips = lazy(() => import('@/pages/TransferDayTrips'));
 
+// Sem sessão: vai para o login e volta depois à página pedida
+const RedirectToLogin = () => {
+  const location = useLocation();
+  const returnTo = location.pathname + location.search;
+  return <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />;
+};
+
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
     <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
@@ -130,7 +137,7 @@ const AuthenticatedApp = () => {
               <Route path="/transfer-day-trips" element={<TransferDayTrips />} />
 
               {/* Protected routes */}
-              <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+              <Route element={<ProtectedRoute unauthenticatedElement={<RedirectToLogin />} />}>
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/driver" element={<Driver />} />
                 <Route path="/area-cliente" element={<CustomerArea />} />

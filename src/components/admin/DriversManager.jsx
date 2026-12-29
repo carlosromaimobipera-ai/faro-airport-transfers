@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,7 +94,7 @@ export default function DriversManager() {
     setCreateAccountLoading(true);
     setCreateAccountMsg({ type: '', text: '' });
     try {
-      await base44.auth.register({ email: form.email, password: form.app_password });
+      await auth.register({ email: form.email, password: form.app_password });
       setCreateAccountMsg({ type: 'success', text: `Conta criada para ${form.email}. O motorista receberá um email de verificação.` });
     } catch (err) {
       setCreateAccountMsg({ type: 'error', text: err?.message || 'Erro ao criar conta. O email pode já estar registado.' });

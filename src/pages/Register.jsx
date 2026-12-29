@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { auth } from '@/lib/auth';
+import { safeReturnTo } from '@/lib/authReturnTo';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,11 +32,11 @@ export default function Register() {
       setShowOtp(true);
       (async () => {
         try {
-          const result = await base44.auth.verifyOtp({ email: emailParam, otpCode: otpParam });
+          const result = await auth.verifyOtp({ email: emailParam, otpCode: otpParam });
           if (result?.access_token) {
-            base44.auth.setToken(result.access_token);
+            auth.setToken(result.access_token);
           }
-          window.location.href = "/";
+          window.location.href = safeReturnTo();
         } catch (err) {
           setError(err.message || "Invalid verification code");
         }
@@ -53,7 +55,7 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      await base44.auth.register({ email, password });
+      await auth.register({ email, password });
       setShowOtp(true);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/register?email=${encodeURIComponent(email)}&verify=true`;
@@ -69,11 +71,11 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      const result = await base44.auth.verifyOtp({ email, otpCode });
+      const result = await auth.verifyOtp({ email, otpCode });
       if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
+        auth.setToken(result.access_token);
       }
-      window.location.href = "/";
+      window.location.href = safeReturnTo();
     } catch (err) {
       setError(err.message || "Invalid verification code");
     } finally {
@@ -84,7 +86,7 @@ export default function Register() {
   const handleResend = async () => {
     setError("");
     try {
-      await base44.auth.resendOtp(email);
+      await auth.resendOtp(email);
       const lang = localStorage.getItem('lang') || 'en';
       const link = `${window.location.origin}/register?email=${encodeURIComponent(email)}&verify=true`;
       base44.functions.invoke('sendVerificationLink', { email, link, lang }).catch(() => {});
@@ -97,10 +99,10 @@ export default function Register() {
     }
   };
 
-  const handleGoogle = () => base44.auth.loginWithProvider("google", "/");
-  const handleMicrosoft = () => base44.auth.loginWithProvider("microsoft", "/");
-  const handleFacebook = () => base44.auth.loginWithProvider("facebook", "/");
-  const handleApple = () => base44.auth.loginWithProvider("apple", "/");
+  const handleGoogle = () => auth.loginWithProvider("google", safeReturnTo());
+  const handleMicrosoft = () => auth.loginWithProvider("microsoft", safeReturnTo());
+  const handleFacebook = () => auth.loginWithProvider("facebook", safeReturnTo());
+  const handleApple = () => auth.loginWithProvider("apple", safeReturnTo());
 
   if (showOtp) {
     return (

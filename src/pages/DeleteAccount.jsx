@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -17,9 +17,9 @@ export default function DeleteAccount() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
+    auth.isAuthenticated().then(async (authed) => {
       if (authed) {
-        const me = await base44.auth.me();
+        const me = await auth.me();
         setUser(me);
       }
       setAuthLoading(false);
@@ -28,12 +28,12 @@ export default function DeleteAccount() {
 
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
-    await base44.auth.updateMe({ account_deleted: true });
-    await base44.auth.logout('/');
+    await auth.updateMe({ account_deleted: true });
+    await auth.logout('/');
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(window.location.pathname);
+    auth.redirectToLogin(window.location.pathname);
   };
 
   if (authLoading) {

@@ -69,11 +69,52 @@ O login com o Google do Base44 usava as credenciais do próprio Base44, por isso
 4. Copiar o **ID do cliente** e o **Segredo do cliente**.
 5. No Supabase: **Authentication → Sign In / Providers → Google** → ligar e colar os dois valores → Save.
 
-## 6. Microsoft, Facebook e Apple
+## 6. Login com Microsoft, Facebook e Apple
 
-Os botões existem no ecrã de login. Só funcionam depois de configurar cada um em
-**Authentication → Sign In / Providers** (Azure, Facebook, Apple), cada um com a sua conta de programador.
-Se não forem usados, podem ser escondidos.
+Os botões ficam, para os clientes entrarem com as contas que já têm. Cada um tem de ser ligado uma vez.
+Em todos, o endereço de retorno ("redirect"/"callback") é o mesmo:
+
+`https://fdquokoptthvigdkrzxj.supabase.co/auth/v1/callback`
+
+### 6a. Microsoft (gratuito)
+1. Abrir https://portal.azure.com → **Microsoft Entra ID → Registos de aplicações → Novo registo**.
+2. Nome: `Transfers Algarvestar`.
+3. **Tipos de conta suportados**: "Contas em qualquer diretório organizacional **e contas Microsoft pessoais**" (Hotmail, Outlook, Live). Sem isto, os clientes com Hotmail não conseguem entrar.
+4. **URI de redirecionamento**: tipo **Web** → o endereço de retorno acima. Registar.
+5. Copiar o **ID da aplicação (cliente)**.
+6. **Certificados e segredos → Novo segredo do cliente** → validade de 24 meses → copiar o **Valor** logo (só aparece uma vez).
+7. No Supabase: **Authentication → Sign In / Providers → Azure** → ligar, colar o ID e o segredo. Deixar o "Azure Tenant URL" vazio. Save.
+
+⚠️ O segredo expira ao fim de 24 meses. Pôr um lembrete no calendário para criar um novo antes disso.
+
+### 6b. Facebook (gratuito)
+1. Abrir https://developers.facebook.com → **As minhas apps → Criar app** → caso de uso **"Autenticar e pedir dados aos utilizadores com o Login do Facebook"**.
+2. **Casos de uso → Autenticação e criação de conta → Editar**: confirmar que `public_profile` e `email` estão ativos (se `email` não estiver, clicar **Adicionar**). Sem o `email`, o login falha.
+3. **Login do Facebook → Definições → URIs de redirecionamento OAuth válidos**: o endereço de retorno acima → Guardar.
+4. **Definições → Básicas**:
+   - URL da Política de Privacidade: `https://lisbonsevillefaroriders.com/politica-de-privacidade`
+   - URL dos Termos de Serviço: `https://lisbonsevillefaroriders.com/termos-de-servico`
+   - Eliminação de dados do utilizador: `https://lisbonsevillefaroriders.com/eliminar-conta`
+   - Copiar o **ID da app** e o **Segredo da app** (clicar "Mostrar").
+5. **Publicar** a app (modo "Ativo"). Em modo de desenvolvimento só o próprio dono consegue entrar.
+6. No Supabase: **Authentication → Sign In / Providers → Facebook** → ligar, colar o ID e o segredo → Save.
+
+### 6c. Apple (precisa da conta Apple Developer paga, que já tem por causa da app iOS)
+Em https://developer.apple.com/account:
+1. Anotar o **Team ID** (10 caracteres, no canto superior direito).
+2. **Identifiers → App IDs**: abrir o App ID da app "Transfers Algarvestar" e ativar **Sign in with Apple**. Deixar vazio o campo "Server-to-Server Notification Endpoint". Guardar.
+3. **Identifiers → + → Services IDs**: descrição `Transfers Algarvestar Web`, identificador por exemplo `com.lisbonsevillefaroriders.web`. Depois de criar, abrir, ativar **Sign in with Apple → Configure**:
+   - Primary App ID: o da app
+   - Domains: `fdquokoptthvigdkrzxj.supabase.co`
+   - Return URLs: o endereço de retorno acima
+4. **Keys → +**: nome `Supabase Sign in with Apple`, ativar **Sign in with Apple** (ligada ao App ID) → descarregar o ficheiro `AuthKey_XXXXXXXXXX.p8` e anotar o **Key ID**.
+   Guardar o `.p8` num sítio seguro, **fora** do código e com cópia de segurança. Só se pode descarregar uma vez.
+5. **Services → Sign in with Apple for Email Communication**: registar o domínio de onde saem os emails (o mesmo da Resend), para os clientes que escondem o email continuarem a receber as confirmações.
+6. No Supabase: **Authentication → Sign In / Providers → Apple** → ligar.
+   - Client IDs: o **Services ID** do passo 3 **em primeiro lugar**. Depois, separado por vírgula, o App ID da app (para quando a app iOS usar o login nativo).
+   - Secret Key: gerada a partir do `.p8`, do Team ID e do Key ID. O painel do Supabase tem uma ferramenta para isto na página do Apple. Posso fazê-lo consigo.
+
+⚠️ A Apple obriga a gerar uma nova "Secret Key" a cada 6 meses, com o mesmo `.p8`. Se esquecer, o login com Apple deixa de funcionar. Pôr um lembrete no calendário.
 
 ## 7. Dar o papel de administrador
 

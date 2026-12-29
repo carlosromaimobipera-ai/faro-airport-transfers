@@ -7,6 +7,8 @@ const PROFILE_FIELDS = ['full_name', 'phone', 'account_deleted'];
 
 // Provedores com nomes diferentes no Supabase
 const PROVIDERS = { microsoft: 'azure' };
+// A Microsoft só devolve o email do cliente se for pedido
+const PROVIDER_SCOPES = { azure: 'email' };
 
 const origin = () => window.location.origin;
 
@@ -154,9 +156,10 @@ export const auth = {
 
   // provider: 'google' | 'microsoft' | 'facebook' | 'apple'
   async loginWithProvider(provider, returnTo = '/') {
+    const name = PROVIDERS[provider] || provider;
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: PROVIDERS[provider] || provider,
-      options: { redirectTo: `${origin()}${toLocalPath(returnTo)}` },
+      provider: name,
+      options: { redirectTo: `${origin()}${toLocalPath(returnTo)}`, scopes: PROVIDER_SCOPES[name] },
     });
     if (error) throw authError(error);
   },

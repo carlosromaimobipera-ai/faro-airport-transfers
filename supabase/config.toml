@@ -1,0 +1,99 @@
+# Configuração mínima da Supabase CLI (usada pela publicação automática das funções).
+project_id = "faro-airport-transfers"
+
+# Todas as funções fazem a sua própria verificação de quem chama
+# (sessão do utilizador, papel de admin ou o segredo interno dos automatismos),
+# por isso a verificação automática de JWT do Supabase fica desligada.
+
+[functions.adminUsers]
+verify_jwt = false
+
+[functions.calculateDistance]
+verify_jwt = false
+
+[functions.capturePaypalOrder]
+verify_jwt = false
+
+[functions.createPaypalOrder]
+verify_jwt = false
+
+[functions.exportBookingsCSV]
+verify_jwt = false
+
+[functions.exportDailySchedule]
+verify_jwt = false
+
+[functions.exportDriverPdf]
+verify_jwt = false
+
+[functions.exportServiceLogPdf]
+verify_jwt = false
+
+[functions.generateInvoicePdf]
+verify_jwt = false
+
+[functions.geocodeAddress]
+verify_jwt = false
+
+[functions.getBookingPublic]
+verify_jwt = false
+
+[functions.getGoogleApiKey]
+verify_jwt = false
+
+[functions.getPaypalClientId]
+verify_jwt = false
+
+[functions.getPlacePredictions]
+verify_jwt = false
+
+[functions.notifyAdminNewBooking]
+verify_jwt = false
+
+[functions.notifyBookingCreated]
+verify_jwt = false
+
+[functions.notifyDriverAssigned]
+verify_jwt = false
+
+[functions.precomputeRouteDistances]
+verify_jwt = false
+
+[functions.processPendingReviewRequests]
+verify_jwt = false
+
+[functions.recordPlaceSearch]
+verify_jwt = false
+
+[functions.sendClientReminder]
+verify_jwt = false
+
+[functions.sendDriverReminder]
+verify_jwt = false
+
+[functions.sendFeedbackRequest]
+verify_jwt = false
+
+[functions.sendReviewRequest]
+verify_jwt = false
+
+[functions.sendVerificationLink]
+verify_jwt = false
+
+[functions.sendVoucherToClient]
+verify_jwt = false
+
+[functions.syncAlgarveCalendar]
+verify_jwt = false
+
+[functions.syncAlgarveNews]
+verify_jwt = false
+
+[functions.syncBookingToCalendar]
+verify_jwt = false
+
+[functions.webhookReceiveBooking]
+verify_jwt = false
+
+[functions.weeklyReport]
+verify_jwt = false

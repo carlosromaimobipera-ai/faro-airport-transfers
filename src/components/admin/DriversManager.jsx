@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { db } from '@/api/db';
-import { auth } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,8 +93,11 @@ export default function DriversManager() {
     setCreateAccountLoading(true);
     setCreateAccountMsg({ type: '', text: '' });
     try {
-      await auth.register({ email: form.email, password: form.app_password });
-      setCreateAccountMsg({ type: 'success', text: `Conta criada para ${form.email}. O motorista receberá um email de verificação.` });
+      // A conta é criada no servidor; a palavra-passe não fica guardada na ficha do motorista
+      await db.users.createUser(form.email, form.app_password, 'user');
+      update('app_password', '');
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      setCreateAccountMsg({ type: 'success', text: `Conta criada para ${form.email}. O motorista já pode entrar com esta palavra-passe.` });
     } catch (err) {
       setCreateAccountMsg({ type: 'error', text: err?.message || 'Erro ao criar conta. O email pode já estar registado.' });
     } finally {

@@ -18,6 +18,10 @@ async function getAccessToken() {
   });
 
   const data = await res.json();
+  if (!res.ok || !data.access_token) {
+    // AJUSTADO À MÃO: regista porque falhou (sem mostrar chaves)
+    console.log('PayPal OAuth falhou:', res.status, data?.error, data?.error_description, '| modo:', Deno.env.get('PAYPAL_MODE') || 'live', '| client id definido:', !!clientId, '| secret definido:', !!clientSecret);
+  }
   return data.access_token;
 }
 
@@ -52,6 +56,7 @@ serve(async (req) => {
     const order = await orderRes.json();
 
     if (!orderRes.ok) {
+      console.log('PayPal criar encomenda falhou:', orderRes.status, JSON.stringify(order).slice(0, 300));
       return Response.json({ error: order.message || 'Failed to create order' }, { status: 400 });
     }
 

@@ -4,8 +4,8 @@ import { serve } from "../_shared/base44.ts";
 const PAYPAL_BASE = Deno.env.get('PAYPAL_MODE') === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
 
 async function getAccessToken() {
-  const clientId = Deno.env.get('PAYPAL_CLIENT_ID') || Deno.env.get('VITE_PAYPAL_CLIENT_ID');
-  const clientSecret = Deno.env.get('PAYPAL_CLIENT_SECRET');
+  const clientId = (Deno.env.get('PAYPAL_CLIENT_ID') || Deno.env.get('VITE_PAYPAL_CLIENT_ID') || '').trim();
+  const clientSecret = (Deno.env.get('PAYPAL_CLIENT_SECRET') || '').trim();
   const credentials = btoa(`${clientId}:${clientSecret}`);
 
   const res = await fetch(`${PAYPAL_BASE}/v1/oauth2/token`, {

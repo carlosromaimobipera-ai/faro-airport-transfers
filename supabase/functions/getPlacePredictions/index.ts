@@ -1,4 +1,6 @@
 // Portado de base44/functions/getPlacePredictions/entry.ts por scripts/port-functions.mjs
+// AJUSTADO À MÃO: tenta também a Places API (New) do Google, porque os projetos
+// Google novos já não podem ativar a versão antiga (legacy) da Places API.
 import { serve } from "../_shared/base44.ts";
 // Public endpoint — no authentication required
 // Sugestões de locais: Google Places Autocomplete e, se este não responder,
@@ -24,6 +26,38 @@ async function nominatimSuggestions(input: string) {
       address: String(r.display_name || '').split(',').slice(0, 4).join(',').trim(),
       coords: { lat: parseFloat(r.lat), lng: parseFloat(r.lon) },
     }));
+}
+
+// Google Places API (New): autocomplete + detalhes (coordenadas)
+async function placesNewSuggestions(input: string, apiKey: string) {
+  const acRes = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey },
+    body: JSON.stringify({ input, languageCode: 'pt', includedRegionCodes: ['pt', 'es'] }),
+  });
+  const acData = await acRes.json();
+  if (!acRes.ok) {
+    console.log('Places API (New) autocomplete:', acRes.status, JSON.stringify(acData).slice(0, 200));
+    return [];
+  }
+  const preds = (acData.suggestions || []).map((s: any) => s.placePrediction).filter(Boolean).slice(0, 5);
+  const details = await Promise.all(preds.map(async (pred: any) => {
+    try {
+      const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(pred.placeId)}?languageCode=pt`, {
+        headers: { 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'displayName,formattedAddress,location' },
+      });
+      const d = await res.json();
+      if (!res.ok || !d.location) return null;
+      const name = d.displayName?.text;
+      const addr = d.formattedAddress;
+      const displayName = name && addr && !addr.startsWith(name) ? `${name}, ${addr}` : addr || name || pred.text?.text;
+      return { address: displayName, coords: { lat: d.location.latitude, lng: d.location.longitude } };
+    } catch (e) {
+      console.log('Places API (New) detail error:', e.message);
+      return null;
+    }
+  }));
+  return details.filter(Boolean);
 }
 
 serve(async (req) => {
@@ -56,6 +90,9 @@ serve(async (req) => {
 
     if (acData.status !== 'OK' || !acData.predictions?.length) {
       console.log('Full response:', JSON.stringify(acData).slice(0, 300));
+      const placesNew = await placesNewSuggestions(trimmedInput, apiKey);
+      console.log('Places API (New) results:', placesNew.length);
+      if (placesNew.length) return Response.json({ suggestions: placesNew });
       const fallback = await nominatimSuggestions(trimmedInput);
       console.log('Nominatim fallback results:', fallback.length);
       return Response.json({ suggestions: fallback });

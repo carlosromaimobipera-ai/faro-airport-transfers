@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { db } from '@/api/db';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2, ShieldCheck, XCircle } from 'lucide-react';
-import { appParams } from '@/lib/app-params';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { formatDuration, logMinutes, logDayKey, groupByDay } from '@/lib/serviceHours';
@@ -38,22 +38,11 @@ export default function ServiceLogAuthorityView({ open, onOpenChange, driver, lo
     setDownloading(true);
     setError('');
     try {
-      const { appId, token } = appParams;
-      const res = await fetch(
-        `${window.location.origin}/api/apps/${appId}/functions/exportServiceLogPdf`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({
+      const res = await db.functions.fetch('exportServiceLogPdf', {
             driver_id: driver.id,
             date_from: monthKey + '-01',
             date_to: todayKey,
-          }),
-        }
-      );
+          });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

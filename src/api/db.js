@@ -22,6 +22,23 @@ const functions = {
     }
     return { data };
   },
+
+  // Chamada "em bruto" que devolve a Response do fetch (para PDFs e outros ficheiros).
+  // Envia a sessão do utilizador, se houver; senão a chave pública.
+  async fetch(name, payload = {}) {
+    const baseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    const { data: { session } } = await supabase.auth.getSession();
+    return fetch(`${baseUrl}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${session?.access_token || anonKey}`,
+      },
+      body: JSON.stringify(payload),
+    });
+  },
 };
 
 // ---------- Utilizadores ----------

@@ -12,7 +12,6 @@ import { format } from 'date-fns';
 import { pt, enUS, es, fr, de, nl } from 'date-fns/locale';
 import { useLang } from '@/lib/LanguageContext';
 import { t } from '@/lib/i18n';
-import { appParams } from '@/lib/app-params';
 
 const locales = { pt, en: enUS, es, fr, de, nl };
 
@@ -24,20 +23,7 @@ function VoucherDownloadButton({ booking }) {
   const handleDownload = async () => {
     setLoading(true);
     setError('');
-    const { appId, token } = appParams;
-    const apiBase = window.location.origin;
-
-    const res = await fetch(
-      `${apiBase}/api/apps/${appId}/functions/generateInvoicePdf`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ booking_id: booking.id, customer_email: booking.customer_email }),
-      }
-    );
+    const res = await db.functions.fetch('generateInvoicePdf', { booking_id: booking.id, customer_email: booking.customer_email });
 
     if (!res.ok) {
       setError('Erro ao gerar PDF. Tente novamente.');

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { db } from '@/api/db';
-import { appParams } from '@/lib/app-params';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,18 +25,7 @@ function DriverPdfExport({ driver }) {
   const handleExport = async () => {
     setLoading(true);
     try {
-      const { appId, token } = appParams;
-      const res = await fetch(
-        `${window.location.origin}/api/apps/${appId}/functions/exportDriverPdf`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ driver_id: driver.id, date_from: dateFrom || undefined, date_to: dateTo || undefined }),
-        }
-      );
+      const res = await db.functions.fetch('exportDriverPdf', { driver_id: driver.id, date_from: dateFrom || undefined, date_to: dateTo || undefined });
       if (!res.ok) throw new Error('Erro ao gerar PDF');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

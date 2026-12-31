@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { appParams } from '@/lib/app-params';
+import { db } from '@/api/db';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,18 +15,7 @@ export default function DailyScheduleExport() {
     setLoading(true);
     setError('');
     try {
-      const { appId, token } = appParams;
-      const res = await fetch(
-        `${window.location.origin}/api/apps/${appId}/functions/exportDailySchedule`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ date }),
-        }
-      );
+      const res = await db.functions.fetch('exportDailySchedule', { date });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

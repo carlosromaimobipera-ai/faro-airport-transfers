@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { db } from '@/api/db';
 import { Label } from "@/components/ui/label";
 import { MapPin, CheckCircle2, Loader2, X, Search } from 'lucide-react';
 import { useLang } from '@/lib/LanguageContext';
 import { t } from '@/lib/i18n';
-import { appParams } from '@/lib/app-params';
 
 // --- LocalStorage cache for backend predictions ---
 const PRED_CACHE_PREFIX = 'gmaps_pred_';
@@ -78,19 +78,7 @@ export default function SimpleAddressPicker({ label, value, onChange, placeholde
     }
 
     try {
-      const { appId, token } = appParams;
-      const apiBase = window.location.origin;
-      const res = await fetch(
-        `${apiBase}/api/apps/${appId}/functions/getPlacePredictions`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ input }),
-        }
-      );
+      const res = await db.functions.fetch('getPlacePredictions', { input });
       const data = await res.json();
       const suggestions = (data.suggestions || []).slice(0, 5);
       if (suggestions.length) writeCache(predCacheKey(lang, input), suggestions);

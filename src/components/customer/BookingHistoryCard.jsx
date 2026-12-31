@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import { db } from '@/api/db';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { appParams } from '@/lib/app-params';
 import {
   ArrowRight, ChevronDown, ChevronUp, Download,
   MapPin, Users, Package, Plane, Clock, Car, CreditCard
@@ -131,20 +131,7 @@ function InvoiceDownloadButton({ bookingId, bookingRef, customerEmail }) {
     setLoading(true);
     setError('');
     try {
-      const { appId, token } = appParams;
-      const apiBase = window.location.origin;
-
-      const res = await fetch(
-        `${apiBase}/api/apps/${appId}/functions/generateInvoicePdf`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ booking_id: bookingId, customer_email: customerEmail }),
-        }
-      );
+      const res = await db.functions.fetch('generateInvoicePdf', { booking_id: bookingId, customer_email: customerEmail });
 
       if (!res.ok) {
         const errText = await res.text();

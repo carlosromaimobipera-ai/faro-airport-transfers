@@ -1,11 +1,12 @@
 // Portado de base44/functions/processPendingReviewRequests/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 import { secrets } from "../_shared/runtime.ts";
 
 serve(async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const INTERNAL_SECRET = secrets.get("INTERNAL_AUTOMATION_SECRET");
+    const INTERNAL_SECRET = INTERNAL_AUTOMATION_SECRET;
 
     // Auth: internal secret header or admin user
     const authHeader = req.headers.get("x-internal-secret");

@@ -1,4 +1,5 @@
 // Portado de base44/functions/syncBookingToCalendar/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 
 const VEHICLE_LABEL = {
@@ -21,7 +22,7 @@ function driverColorId(driverName) {
   return found ? found.colorId : '9';
 }
 
-const INTERNAL_SECRET = Deno.env.get('INTERNAL_AUTOMATION_SECRET');
+const INTERNAL_SECRET = INTERNAL_AUTOMATION_SECRET;
 
 // Agenda Google onde as reservas são sincronizadas (agenda "Transfers")
 const CALENDAR_ID = '3f9k2hr03io640mb6qh07g9ock@group.calendar.google.com';

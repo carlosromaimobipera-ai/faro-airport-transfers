@@ -1,4 +1,5 @@
 // Portado de base44/functions/sendFeedbackRequest/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -31,7 +32,7 @@ const tripLabels = { pt: 'Detalhes da viagem', en: 'Trip details', es: 'Detalles
 const helpLabels = { pt: 'Sua opinião nos ajuda a melhorar.', en: 'Your feedback helps us improve.', es: 'Su opinión nos ayuda a mejorar.', fr: 'Vos commentaires nous aident à nous améliorer.', de: 'Ihr Feedback hilft uns, besser zu werden.', nl: 'Uw feedback helpt ons beter te worden.' };
 const thanksLabels = { pt: 'Obrigado por sua avaliação!', en: 'Thank you for your review!', es: '¡Gracias por tu reseña!', fr: 'Merci pour votre avis !', de: 'Danke für Ihre Bewertung!', nl: 'Bedankt voor uw review!' };
 
-const INTERNAL_SECRET = Deno.env.get('INTERNAL_AUTOMATION_SECRET');
+const INTERNAL_SECRET = INTERNAL_AUTOMATION_SECRET;
 
 serve(async (req) => {
   try {

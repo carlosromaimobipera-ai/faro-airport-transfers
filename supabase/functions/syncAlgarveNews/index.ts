@@ -1,4 +1,5 @@
 // Portado de base44/functions/syncAlgarveNews/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 
 serve(async (req) => {
@@ -7,7 +8,7 @@ serve(async (req) => {
 
     // Allow admin user OR internal automation
     const authHeader = req.headers.get('authorization') || '';
-    const internalSecret = Deno.env.get('INTERNAL_AUTOMATION_SECRET');
+    const internalSecret = INTERNAL_AUTOMATION_SECRET;
     const isAutomation = internalSecret && authHeader.includes(internalSecret);
 
     let authorized = isAutomation;

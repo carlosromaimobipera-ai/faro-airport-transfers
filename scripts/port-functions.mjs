@@ -30,6 +30,12 @@ for (const name of names) {
     code = code.replace(/export default async function\s*\(/, "serve(async function (");
     code = code.trimEnd() + ");\n";
   }
+  // Segredo interno dos automatismos: vem do Vault (ver _shared/internalSecret.ts).
+  // O webhook externo mantém o segredo das Edge Functions, que o dono pode partilhar.
+  if (name !== "webhookReceiveBooking" && /INTERNAL_AUTOMATION_SECRET["']\)/.test(code)) {
+    code = code.replace(/(?:Deno\.env\.get|secrets\.get)\(\s*["']INTERNAL_AUTOMATION_SECRET["']\s*\)/g, "INTERNAL_AUTOMATION_SECRET");
+    code = 'import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";\n' + code;
+  }
   if (/\bserve\(/.test(code) && !/import \{[^}]*\bserve\b[^}]*\} from "\.\.\/_shared\/base44\.ts"/.test(code)) {
     code = 'import { serve } from "../_shared/base44.ts";\n' + code;
   }

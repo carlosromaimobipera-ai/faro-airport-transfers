@@ -1,4 +1,5 @@
 // Portado de base44/functions/sendClientReminder/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -17,7 +18,7 @@ async function sendEmail({ to, subject, body }) {
   return res.json();
 }
 
-const INTERNAL_SECRET = Deno.env.get('INTERNAL_AUTOMATION_SECRET');
+const INTERNAL_SECRET = INTERNAL_AUTOMATION_SECRET;
 
 serve(async (req) => {
   try {

@@ -1,8 +1,9 @@
 // Portado de base44/functions/notifyBookingCreated/entry.ts por scripts/port-functions.mjs
+import { INTERNAL_AUTOMATION_SECRET } from "../_shared/internalSecret.ts";
 import { createClientFromRequest, serve } from "../_shared/base44.ts";
 import { sendEmail, buildVoucherPdfBase64, buildVoucherEmailHtml, getVoucherSubject, ADMIN_EMAIL } from "../_shared/voucher.ts";
 
-const INTERNAL_SECRET = Deno.env.get("INTERNAL_AUTOMATION_SECRET");
+const INTERNAL_SECRET = INTERNAL_AUTOMATION_SECRET;
 
 serve(async (req) => {
   try {

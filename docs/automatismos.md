@@ -7,9 +7,9 @@ Substituem os "workflows" do Base44. Estão na migração `supabase/migrations/2
 | notifyBookingCreated: confirmação + voucher ao cliente | nova reserva | ligado |
 | notifyAdminNewBooking: aviso detalhado ao admin | nova reserva | ligado |
 | notifyDriverAssigned: email ao motorista | motorista atribuído/mudado | ligado (no Base44 estava duplicado; aqui existe uma só vez) |
-| sendReviewRequest: "Como foi a sua viagem?" | reserva marcada como concluída | ligado |
-| processPendingReviewRequests: avaliação Google | a cada 30 min (2h após a viagem) | ligado |
-| sendFeedbackRequest: "Sua avaliação importa" | de hora a hora (24h após a viagem) | ligado |
+| sendReviewRequest: "Como foi a sua viagem?" | reserva marcada como concluída | desligado (decisão do dono, 31/12/2026) |
+| processPendingReviewRequests: avaliação Google | a cada 30 min (2h após a viagem) | ligado: é o único pedido de avaliação |
+| sendFeedbackRequest: "Sua avaliação importa" | de hora a hora (24h após a viagem) | desligado (decisão do dono, 31/12/2026) |
 | sendClientReminder: lembrete ao cliente | de hora a hora (24h antes) | ligado |
 | sendDriverReminder: lembrete ao motorista | a cada 5 min (1h antes) | ligado |
 | syncBookingToCalendar: Google Calendar | reserva criada/alterada | desligado (por configurar) |

@@ -20,7 +20,7 @@ async function getAccessToken() {
   const data = await res.json();
   if (!res.ok || !data.access_token) {
     // AJUSTADO À MÃO: regista porque falhou (sem mostrar chaves)
-    console.log('PayPal OAuth falhou:', res.status, data?.error, data?.error_description, '| modo:', Deno.env.get('PAYPAL_MODE') || 'live', '| client id (público) termina em:', clientId.slice(-4), 'tamanho', clientId.length, '| secret tamanho:', clientSecret.length, 'termina em', clientSecret.slice(-3));
+    console.log('PayPal OAuth falhou:', res.status, data?.error, data?.error_description, '| modo:', Deno.env.get('PAYPAL_MODE') || 'live', '| client id (público) termina em:', clientId.slice(-4), 'tamanho', clientId.length, '| secret tamanho:', clientSecret.length, '| secret igual ao client id:', clientSecret === clientId);
   }
   return data.access_token;
 }

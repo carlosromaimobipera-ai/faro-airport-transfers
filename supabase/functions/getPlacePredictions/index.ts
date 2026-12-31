@@ -76,6 +76,8 @@ serve(async (req) => {
     // Try both keys — GOOGLE_PLACES_API_KEY first (has Places API enabled), then server key
     const apiKey = Deno.env.get('GOOGLE_PLACES_API_KEY') || Deno.env.get('GOOGLE_MAPS_SERVER_KEY');
 
+    // Diagnóstico seguro: só o tamanho e os últimos 4 caracteres (para comparar com a consola Google)
+    console.log('Chave Google em uso: tamanho', apiKey?.trim().length || 0, '| termina em', apiKey ? apiKey.trim().slice(-4) : '-');
     if (!apiKey) {
       console.log('No API key found');
       return Response.json({ suggestions: await nominatimSuggestions(trimmedInput) });

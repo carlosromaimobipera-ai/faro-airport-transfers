@@ -1,3 +1,5 @@
+// NOTA: a pasta base44/ foi retirada na fase 9. Para voltar a correr este script:
+//   git checkout base44-original -- base44   (e no fim: git rm -r --cached base44 && rm -rf base44)
 // Porta as funções do Base44 (base44/functions/<nome>/entry.ts) para Supabase Edge
 // Functions (supabase/functions/<nome>/index.ts), mantendo a lógica igual.
 // A compatibilidade (createClientFromRequest, CORS) está em supabase/functions/_shared/base44.ts.

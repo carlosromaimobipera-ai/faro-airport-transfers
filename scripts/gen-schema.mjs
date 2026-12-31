@@ -1,3 +1,5 @@
+// NOTA: a pasta base44/ foi retirada na fase 9. Para voltar a correr este script:
+//   git checkout base44-original -- base44   (e no fim: git rm -r --cached base44 && rm -rf base44)
 // Gera a migração SQL do Supabase a partir dos esquemas do Base44 (base44/entities/*.jsonc).
 // Uso: node scripts/gen-schema.mjs > supabase/migrations/<data>_esquema_inicial.sql
 //      node scripts/gen-schema.mjs --client > src/api/schema.js

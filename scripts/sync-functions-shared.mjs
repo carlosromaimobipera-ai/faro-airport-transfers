@@ -1,3 +1,5 @@
+// NOTA: a pasta base44/ foi retirada na fase 9. Para voltar a correr este script:
+//   git checkout base44-original -- base44   (e no fim: git rm -r --cached base44 && rm -rf base44)
 // Copia o código partilhado do site para as Edge Functions (que não podem importar de src/).
 // Uso: node scripts/sync-functions-shared.mjs   (correr depois de mudar src/api/entitiesCore.js ou schema.js)
 import fs from "node:fs";

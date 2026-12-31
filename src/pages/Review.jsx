@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export default function Review() {
 
   useEffect(() => {
     if (!bookingId) { setStep('invalid'); return; }
-    base44.entities.Booking.filter({ id: bookingId })
+    db.entities.Booking.filter({ id: bookingId })
       .then(res => {
         if (res[0]) setBooking(res[0]);
         else setStep('invalid');
@@ -33,7 +33,7 @@ export default function Review() {
   const handleSubmit = async () => {
     if (!rating) return;
     setSubmitting(true);
-    await base44.entities.Review.create({
+    await db.entities.Review.create({
       booking_id: bookingId,
       booking_ref: bookingRef,
       customer_name: booking?.customer_name || '',
@@ -51,9 +51,9 @@ export default function Review() {
   const handleGoogleRedirect = async () => {
     // Mark the review record as google_redirect=true if exists
     try {
-      const reviews = await base44.entities.Review.filter({ booking_id: bookingId });
+      const reviews = await db.entities.Review.filter({ booking_id: bookingId });
       if (reviews[0]) {
-        await base44.entities.Review.update(reviews[0].id, { google_redirect: true });
+        await db.entities.Review.update(reviews[0].id, { google_redirect: true });
       }
     } catch (_) {}
     window.open(GOOGLE_REVIEW_URL, '_blank');

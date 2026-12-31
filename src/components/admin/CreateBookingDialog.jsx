@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Plus, Euro, Car, Users, Luggage, Plane, Calendar, Clock, User, Mail, Phone, MapPin, StickyNote } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import SimpleAddressPicker from '@/components/booking/SimpleAddressPicker';
 import { getEffectiveDistance, calculatePrice, generateBookingRef, vehicleTypes, isRouteAllowed } from '@/lib/transferData';
 
@@ -131,7 +131,7 @@ export default function CreateBookingDialog({ open, onOpenChange, onCreated }) {
         language: 'pt',
       };
 
-      const outbound = await base44.entities.Booking.create({
+      const outbound = await db.entities.Booking.create({
         ...commonFields,
         booking_ref: outboundRef,
         origin: form.origin_place.address,
@@ -149,7 +149,7 @@ export default function CreateBookingDialog({ open, onOpenChange, onCreated }) {
 
       let returnBooking = null;
       if (isRoundTrip) {
-        returnBooking = await base44.entities.Booking.create({
+        returnBooking = await db.entities.Booking.create({
           ...commonFields,
           booking_ref: returnRef,
           origin: form.destination_place.address,

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,12 +37,12 @@ export default function CrmManager() {
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['crm-clients'],
-    queryFn: () => base44.entities.Client.list('-last_booking_date', 500),
+    queryFn: () => db.entities.Client.list('-last_booking_date', 500),
   });
 
   const { data: bookings = [] } = useQuery({
     queryKey: ['bookings-crm'],
-    queryFn: () => base44.entities.Booking.list('-transfer_date', 1000),
+    queryFn: () => db.entities.Booking.list('-transfer_date', 1000),
   });
 
   const clientBookings = useMemo(() => {
@@ -144,8 +144,8 @@ export default function CrmManager() {
       }
 
       // Bulk operations
-      if (toCreate.length > 0) await base44.entities.Client.bulkCreate(toCreate);
-      if (toUpdate.length > 0) await base44.entities.Client.bulkUpdate(toUpdate);
+      if (toCreate.length > 0) await db.entities.Client.bulkCreate(toCreate);
+      if (toUpdate.length > 0) await db.entities.Client.bulkUpdate(toUpdate);
       return { created: toCreate.length, updated: toUpdate.length };
     },
     onSuccess: () => {
@@ -156,7 +156,7 @@ export default function CrmManager() {
   });
 
   const updateNotesMutation = useMutation({
-    mutationFn: ({ id, notes }) => base44.entities.Client.update(id, { notes }),
+    mutationFn: ({ id, notes }) => db.entities.Client.update(id, { notes }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['crm-clients'] }),
   });
 

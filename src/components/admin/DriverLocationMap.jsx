@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Gauge } from 'lucide-react';
@@ -10,13 +10,13 @@ import { pt } from 'date-fns/locale';
 export default function DriverLocationMap() {
   const { data: locations = [], isLoading } = useQuery({
     queryKey: ['driver-locations-recent'],
-    queryFn: () => base44.entities.DriverLocation.list('-recorded_at', 500),
+    queryFn: () => db.entities.DriverLocation.list('-recorded_at', 500),
     refetchInterval: 30_000,
   });
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers-loc'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
   });
 
   // Get latest location per driver (within last 2h)

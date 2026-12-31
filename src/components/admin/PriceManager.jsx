@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,16 +33,16 @@ export default function PriceManager() {
 
   const { data: configs = [] } = useQuery({
     queryKey: ['price-configs'],
-    queryFn: () => base44.entities.PriceConfig.list('key', 500),
+    queryFn: () => db.entities.PriceConfig.list('key', 500),
   });
 
   const saveMutation = useMutation({
     mutationFn: async ({ key, value, label, config_type }) => {
       const existing = configs.find(c => c.key === key);
       if (existing) {
-        return base44.entities.PriceConfig.update(existing.id, { value });
+        return db.entities.PriceConfig.update(existing.id, { value });
       } else {
-        return base44.entities.PriceConfig.create({ key, value, label, config_type });
+        return db.entities.PriceConfig.create({ key, value, label, config_type });
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['price-configs'] }),
@@ -121,7 +121,7 @@ export default function PriceManager() {
   const resetRoute = async (routeKey) => {
     const existing = configs.find(c => c.key === `route_${routeKey}`);
     if (existing) {
-      await base44.entities.PriceConfig.delete(existing.id);
+      await db.entities.PriceConfig.delete(existing.id);
       queryClient.invalidateQueries({ queryKey: ['price-configs'] });
     }
   };
@@ -129,7 +129,7 @@ export default function PriceManager() {
   const precomputeDistances = async () => {
     setPrecomputeStatus({ loading: true });
     try {
-      const res = await base44.functions.invoke('precomputeRouteDistances', {});
+      const res = await db.functions.invoke('precomputeRouteDistances', {});
       setPrecomputeStatus({ loading: false, result: res.data });
     } catch (e) {
       setPrecomputeStatus({ loading: false, error: e.message });

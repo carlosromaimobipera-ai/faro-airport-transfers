@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Trash2, AlertTriangle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 
 export default function DeleteAccountSection() {
   const [showDialog, setShowDialog] = useState(false);
@@ -14,11 +14,11 @@ export default function DeleteAccountSection() {
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
     try {
-      const user = await base44.auth.me();
+      const user = await auth.me();
       // Soft delete by marking user as inactive via custom attribute
-      await base44.auth.updateMe({ account_deleted: true });
+      await auth.updateMe({ account_deleted: true });
       // Logout
-      await base44.auth.logout('/');
+      await auth.logout('/');
     } catch (error) {
       console.error('Erro ao eliminar conta:', error);
       setIsDeleting(false);

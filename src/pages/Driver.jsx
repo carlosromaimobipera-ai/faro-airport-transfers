@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
+import { auth } from '@/lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,13 +29,13 @@ export default function Driver() {
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
 
   useEffect(() => {
-    base44.auth.me().then(async (u) => {
-      if (!u) { base44.auth.redirectToLogin(window.location.href); return; }
+    auth.me().then(async (u) => {
+      if (!u) { auth.redirectToLogin(window.location.href); return; }
       setUser(u);
-      const drivers = await base44.entities.Driver.filter({ email: u.email }, 'name', 1);
+      const drivers = await db.entities.Driver.filter({ email: u.email }, 'name', 1);
       setDriver(drivers[0] || null);
       setAuthLoading(false);
-    }).catch(() => { base44.auth.redirectToLogin(window.location.href); });
+    }).catch(() => { auth.redirectToLogin(window.location.href); });
   }, []);
 
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -52,14 +53,14 @@ export default function Driver() {
   // Today / selected date bookings
   const { data: dayBookings = [], isLoading: isDayLoading } = useQuery({
     queryKey: ['driver-bookings-day', driver?.id, selectedDate],
-    queryFn: () => base44.entities.Booking.filter({ driver_id: driver.id, transfer_date: selectedDate }, 'transfer_time', 100),
+    queryFn: () => db.entities.Booking.filter({ driver_id: driver.id, transfer_date: selectedDate }, 'transfer_time', 100),
     enabled: !!driver?.id,
   });
 
   // Upcoming bookings (next 30 days, excluding today)
   const { data: allUpcoming = [], isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['driver-bookings-upcoming', driver?.id],
-    queryFn: () => base44.entities.Booking.filter({ driver_id: driver.id }, 'transfer_date', 200),
+    queryFn: () => db.entities.Booking.filter({ driver_id: driver.id }, 'transfer_date', 200),
     enabled: !!driver?.id && activeTab === 'upcoming',
   });
 
@@ -70,7 +71,7 @@ export default function Driver() {
   );
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Booking.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Booking.update(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['driver-bookings-day'] });
       await queryClient.cancelQueries({ queryKey: ['driver-bookings-upcoming'] });
@@ -160,7 +161,7 @@ export default function Driver() {
           <div className="mt-3 flex items-center justify-between gap-3">
             <GpsTrackingBadge isTracking={isTracking} activeBooking={trackedBooking} />
             <button
-              onClick={() => base44.auth.logout('/')}
+              onClick={() => auth.logout('/')}
               className="flex items-center gap-1.5 text-xs text-primary-foreground/70 hover:text-primary-foreground transition-colors px-2 py-1 rounded-lg hover:bg-white/10"
             >
               <LogOut className="w-3.5 h-3.5" />

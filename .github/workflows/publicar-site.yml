@@ -1,0 +1,88 @@
+# Publica o site (pasta dist/) no alojamento (cPanel da WebHS ou IONOS).
+# - O site de TESTE atualiza-se sozinho sempre que há alterações no branch de trabalho.
+# - O site PRINCIPAL só se publica à mão: GitHub → Actions → "Publicar site" → Run workflow → producao.
+#
+# Segredos necessários (repositório → Settings → Secrets and variables → Actions):
+#   FTP_HOST          nome do servidor (ex.: o "hostname" que aparece no cPanel)
+#   FTP_USER          utilizador da conta FTP criada no cPanel
+#   FTP_PASSWORD      palavra-passe dessa conta FTP
+#   FTP_DIR_TESTE     pasta do site de teste (ex.: / se a conta FTP só vê a pasta do subdomínio)
+#   FTP_DIR_PRODUCAO  pasta do site principal (só usada no lançamento)
+#   FTP_PROTOCOL      opcional: "sftp" (por omissão usa FTPS, o normal no cPanel)
+name: Publicar site
+
+on:
+  push:
+    branches: [claude/new-session-vmz0f1]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "scripts/deploy.sh"
+      - ".github/workflows/publicar-site.yml"
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: "Onde publicar"
+        type: choice
+        options: [teste, producao]
+        default: teste
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      # Valores públicos (a chave "publishable" é pública; o acesso é controlado pelas regras RLS)
+      VITE_SUPABASE_URL: https://fdquokoptthvigdkrzxj.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_7a3n3j_ezsJkSpguYlfuMg_7imE8hYb
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
+      FTP_DIR: ${{ github.event_name == 'workflow_dispatch' && inputs.destino == 'producao' && secrets.FTP_DIR_PRODUCAO || secrets.FTP_DIR_TESTE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar os segredos
+        id: cfg
+        run: |
+          DESTINO=${{ github.event_name == 'workflow_dispatch' && inputs.destino == 'producao' && 'producao' || 'teste' }}
+          echo "destino=$DESTINO" >> "$GITHUB_OUTPUT"
+          for v in FTP_HOST FTP_USER FTP_PASSWORD FTP_DIR; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::Falta o segredo $v: o site não foi publicado (destino: $DESTINO)."
+              echo "ok=nao" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "ok=sim" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok == 'sim'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Compilar o site
+        if: steps.cfg.outputs.ok == 'sim'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Site de teste fora do Google
+        if: steps.cfg.outputs.destino == 'teste' && steps.cfg.outputs.ok == 'sim'
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          printf '\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> dist/.htaccess
+
+      - name: Enviar para o alojamento
+        if: steps.cfg.outputs.ok == 'sim'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          ./scripts/deploy.sh

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
+import { auth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,9 +39,9 @@ export default function CustomerArea() {
   const { containerRef, isPulling } = usePullToRefresh(handleRefresh);
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
+    auth.isAuthenticated().then(async (authed) => {
       if (authed) {
-        const me = await base44.auth.me();
+        const me = await auth.me();
         setUser(me);
         loadBookings(me.email);
       }
@@ -51,23 +52,23 @@ export default function CustomerArea() {
   const loadBookings = async (email) => {
     setBookingsLoading(true);
     // Fetch all bookings where customer_email matches
-    const all = await base44.entities.Booking.filter({ customer_email: email }, '-transfer_date', 200);
+    const all = await db.entities.Booking.filter({ customer_email: email }, '-transfer_date', 200);
     setBookings(all);
     setBookingsLoading(false);
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(window.location.pathname);
+    auth.redirectToLogin(window.location.pathname);
   };
 
   const handleLogout = () => {
-    base44.auth.logout('/area-cliente');
+    auth.logout('/area-cliente');
   };
 
   // Subscribe to real-time booking changes
   useEffect(() => {
     if (!user) return;
-    const unsubscribe = base44.entities.Booking.subscribe((event) => {
+    const unsubscribe = db.entities.Booking.subscribe((event) => {
       if (event.data?.customer_email?.toLowerCase() !== user.email?.toLowerCase()) return;
       if (event.type === 'create') {
         setBookings(prev => [event.data, ...prev]);

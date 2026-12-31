@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +12,6 @@ import { format } from 'date-fns';
 import { pt, enUS, es, fr, de, nl } from 'date-fns/locale';
 import { useLang } from '@/lib/LanguageContext';
 import { t } from '@/lib/i18n';
-import { appParams } from '@/lib/app-params';
 
 const locales = { pt, en: enUS, es, fr, de, nl };
 
@@ -24,20 +23,7 @@ function VoucherDownloadButton({ booking }) {
   const handleDownload = async () => {
     setLoading(true);
     setError('');
-    const { appId, token } = appParams;
-    const apiBase = window.location.origin;
-
-    const res = await fetch(
-      `${apiBase}/api/apps/${appId}/functions/generateInvoicePdf`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ booking_id: booking.id, customer_email: booking.customer_email }),
-      }
-    );
+    const res = await db.functions.fetch('generateInvoicePdf', { booking_id: booking.id, customer_email: booking.customer_email });
 
     if (!res.ok) {
       setError('Erro ao gerar PDF. Tente novamente.');
@@ -95,12 +81,12 @@ export default function Confirmation() {
       return;
     }
     // Use public backend function — works for both guests and logged-in users
-    const fetchOutbound = base44.functions.invoke('getBookingPublic', { booking_id: bookingId, booking_ref: bookingRef })
+    const fetchOutbound = db.functions.invoke('getBookingPublic', { booking_id: bookingId, booking_ref: bookingRef })
       .then(res => setBooking(res.data?.booking || null))
       .catch(() => setBooking(null));
 
     const fetchReturn = (returnId && returnRef)
-      ? base44.functions.invoke('getBookingPublic', { booking_id: returnId, booking_ref: returnRef })
+      ? db.functions.invoke('getBookingPublic', { booking_id: returnId, booking_ref: returnRef })
           .then(res => setReturnBooking(res.data?.booking || null))
           .catch(() => setReturnBooking(null))
       : Promise.resolve();

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { db } from '@/api/db';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,8 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Download, Loader2, MapPin, Calendar, Clock, Car, Euro, Users, Luggage, Phone, Mail, User, Plane, StickyNote, FileText, CheckCircle2, XCircle, CreditCard, Pencil, Save, X, Send } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { base44 } from '@/api/base44Client';
-import { appParams } from '@/lib/app-params';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import SimpleAddressPicker from '@/components/booking/SimpleAddressPicker';
@@ -128,18 +127,7 @@ export default function BookingDetailsDialog({ booking, open, onOpenChange, onPa
     setDownloading(true);
     setError('');
     try {
-      const { appId, token } = appParams;
-      const res = await fetch(
-        `${window.location.origin}/api/apps/${appId}/functions/generateInvoicePdf`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ booking_id: booking.id }),
-        }
-      );
+      const res = await db.functions.fetch('generateInvoicePdf', { booking_id: booking.id });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -162,18 +150,7 @@ export default function BookingDetailsDialog({ booking, open, onOpenChange, onPa
     setSendSuccess(false);
     setError('');
     try {
-      const { appId, token } = appParams;
-      const res = await fetch(
-        `${window.location.origin}/api/apps/${appId}/functions/sendVoucherToClient`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ booking_id: booking.id }),
-        }
-      );
+      const res = await db.functions.fetch('sendVoucherToClient', { booking_id: booking.id });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `Erro ${res.status}`);
       setSendSuccess(true);

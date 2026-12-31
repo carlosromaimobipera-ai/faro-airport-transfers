@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,18 +28,18 @@ export default function DriversManager() {
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
   });
 
   const { data: users = [] } = useQuery({
     queryKey: ['users'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: () => db.entities.User.list(),
   });
 
   const saveMutation = useMutation({
     mutationFn: (data) => editing
-      ? base44.entities.Driver.update(editing.id, data)
-      : base44.entities.Driver.create(data),
+      ? db.entities.Driver.update(editing.id, data)
+      : db.entities.Driver.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['drivers'] });
       setOpen(false);
@@ -47,7 +47,7 @@ export default function DriversManager() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Driver.delete(id),
+    mutationFn: (id) => db.entities.Driver.delete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drivers'] }),
   });
 
@@ -60,7 +60,7 @@ export default function DriversManager() {
       if (deleteAccount && deleteDriverTarget.email) {
         const userToDelete = users.find(u => u.email?.toLowerCase() === deleteDriverTarget.email.toLowerCase());
         if (userToDelete) {
-          await base44.entities.User.delete(userToDelete.id);
+          await db.entities.User.delete(userToDelete.id);
           setDeleteAccountMsg({ type: 'success', text: `Conta de utilizador ${deleteDriverTarget.email} eliminada. Email livre para recriar.` });
         } else {
           setDeleteAccountMsg({ type: 'error', text: `Não foi encontrada conta com email ${deleteDriverTarget.email}. Apenas a ficha do motorista será eliminada.` });
@@ -93,8 +93,11 @@ export default function DriversManager() {
     setCreateAccountLoading(true);
     setCreateAccountMsg({ type: '', text: '' });
     try {
-      await base44.auth.register({ email: form.email, password: form.app_password });
-      setCreateAccountMsg({ type: 'success', text: `Conta criada para ${form.email}. O motorista receberá um email de verificação.` });
+      // A conta é criada no servidor; a palavra-passe não fica guardada na ficha do motorista
+      await db.users.createUser(form.email, form.app_password, 'user');
+      update('app_password', '');
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      setCreateAccountMsg({ type: 'success', text: `Conta criada para ${form.email}. O motorista já pode entrar com esta palavra-passe.` });
     } catch (err) {
       setCreateAccountMsg({ type: 'error', text: err?.message || 'Erro ao criar conta. O email pode já estar registado.' });
     } finally {

@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Compass, Loader2 } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { t } from '@/lib/i18n';
 import RoutePlacesSearch from './RoutePlacesSearch';
 import RoutePlaceCard from './RoutePlaceCard';
@@ -42,7 +42,7 @@ export default function RoutePlacesInline({ originPlace, destinationPlace, selec
 
   const places = useMemo(() => (route ? rankPlacesAlongRoute(route.geometry) : []), [route]);
 
-  const loadPopular = () => base44.entities.PopularPlace
+  const loadPopular = () => db.entities.PopularPlace
     .filter({}, { sort: '-search_count', limit: 6 })
     .then(res => setPopular(res.items || []))
     .catch(() => {});
@@ -91,7 +91,7 @@ export default function RoutePlacesInline({ originPlace, destinationPlace, selec
       },
     ], null);
 
-    base44.functions.invoke('recordPlaceSearch', {
+    db.functions.invoke('recordPlaceSearch', {
       name: place.name,
       category: place.cat,
       lat: place.lat,

@@ -1,0 +1,41 @@
+# Publica as funções de servidor (supabase/functions) no Supabase sempre que mudam.
+# Precisa do segredo SUPABASE_ACCESS_TOKEN no GitHub:
+#   repositório → Settings → Secrets and variables → Actions → New repository secret
+# (o token cria-se no Supabase: Account → Access Tokens).
+name: Publicar funções no Supabase
+
+on:
+  push:
+    branches: [main, claude/new-session-vmz0f1]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+      - ".github/workflows/publicar-funcoes.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-funcoes
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: fdquokoptthvigdkrzxj
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar o segredo
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::Falta o segredo SUPABASE_ACCESS_TOKEN (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Publicar todas as funções
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --use-api --jobs 4 --yes

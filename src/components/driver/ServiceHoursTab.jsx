@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Clock, Play, Square, Loader2, ShieldCheck, XCircle } from 'lucide-react';
@@ -16,7 +16,7 @@ export default function ServiceHoursTab({ driver }) {
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ['driver-service-logs', driver?.id],
-    queryFn: () => base44.entities.ServiceLog.filter({ driver_id: driver.id }, '-start_time', 200),
+    queryFn: () => db.entities.ServiceLog.filter({ driver_id: driver.id }, '-start_time', 200),
     enabled: !!driver?.id,
   });
 
@@ -31,7 +31,7 @@ export default function ServiceHoursTab({ driver }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['driver-service-logs'] });
 
   const startShift = useMutation({
-    mutationFn: () => base44.entities.ServiceLog.create({
+    mutationFn: () => db.entities.ServiceLog.create({
       driver_id: driver.id,
       driver_name: driver.name,
       driver_email: driver.email,
@@ -45,7 +45,7 @@ export default function ServiceHoursTab({ driver }) {
   });
 
   const endShift = useMutation({
-    mutationFn: (log) => base44.entities.ServiceLog.update(log.id, {
+    mutationFn: (log) => db.entities.ServiceLog.update(log.id, {
       end_time: new Date().toISOString(),
       total_minutes: Math.round(logMinutes(log)),
       status: 'closed',

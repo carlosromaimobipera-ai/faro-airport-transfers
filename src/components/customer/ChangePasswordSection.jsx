@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { auth } from '@/lib/auth';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { KeyRound, CheckCircle, AlertCircle } from 'lucide-react';
@@ -13,7 +13,7 @@ export default function ChangePasswordSection({ email }) {
     setLoading(true);
     setError('');
     try {
-      await base44.auth.resetPasswordRequest(email);
+      await auth.resetPasswordRequest(email);
       setSent(true);
     } catch {
       // Always show success for security reasons

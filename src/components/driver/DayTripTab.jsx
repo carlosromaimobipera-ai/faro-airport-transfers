@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +57,7 @@ export default function DayTripTab({ driver }) {
         .map(s => `${s.name || 'Paragem'} (${parseFloat(s.hours) || 0}h)`)
         .join(', ');
 
-      const booking = await base44.entities.Booking.create({
+      const booking = await db.entities.Booking.create({
         booking_ref: generateBookingRef(),
         customer_name: form.customer_name,
         customer_email: form.customer_email,

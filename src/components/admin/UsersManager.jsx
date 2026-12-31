@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,11 +35,11 @@ export default function UsersManager() {
 
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ['users'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: () => db.entities.User.list(),
   });
 
   const deleteUserMutation = useMutation({
-    mutationFn: (id) => base44.entities.User.delete(id),
+    mutationFn: (id) => db.entities.User.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setDeleteTarget(null);
@@ -47,7 +47,7 @@ export default function UsersManager() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.User.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.User.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setEditTarget(null);
@@ -74,7 +74,7 @@ export default function UsersManager() {
     setIsLoading(true);
     try {
       const role = inviteData.role === 'admin' ? 'admin' : 'user';
-      await base44.users.inviteUser(inviteData.email, role);
+      await db.users.inviteUser(inviteData.email, role);
       setSuccess(`Convite enviado para ${inviteData.email}`);
       setInviteData({ email: '', role: 'user' });
       setTimeout(() => { setIsOpen(false); setSuccess(''); }, 2500);
@@ -94,20 +94,10 @@ export default function UsersManager() {
     if (createData.password.length < 8) { setError('A palavra-passe deve ter pelo menos 8 caracteres'); return; }
     setIsLoading(true);
     try {
-      await base44.auth.register({ email: createData.email, password: createData.password });
-        // Enviar o código OTP de 6 dígitos imediatamente para o email do novo utilizador
-        try { await base44.auth.resendOtp(createData.email); } catch (_e) {}
+      const role = createData.role === 'admin' ? 'admin' : 'user';
+      await db.users.createUser(createData.email, createData.password, role);
 
-        // Promover a admin se selecionado — register() cria sempre como 'user'
-        if (createData.role === 'admin') {
-          const allUsers = await base44.entities.User.list();
-          const newUser = allUsers.find(u => u.email?.toLowerCase() === createData.email.toLowerCase());
-          if (newUser) {
-            await base44.entities.User.update(newUser.id, { role: 'admin' });
-          }
-        }
-
-      setSuccess(`Conta criada para ${createData.email}. O utilizador receberá um email de verificação.`);
+      setSuccess(`Conta criada para ${createData.email}. O utilizador já pode entrar.`);
       setCreateData({ email: '', password: '', confirmPassword: '', role: 'user' });
       setTimeout(() => { setIsOpen(false); setSuccess(''); queryClient.invalidateQueries({ queryKey: ['users'] }); }, 2500);
     } catch (err) {

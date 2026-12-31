@@ -274,7 +274,7 @@ export const vehicleTypes = [
     maxPassengers: 3,
     maxLuggage: 3,
     pricePerKm: 0.95,
-    image: "https://media.base44.com/images/public/69f9fe03f147edc32575e815/2f3fbb999_Kia_Ceed_SW.png",
+    image: "/images/vehicles/kia-ceed-sw.png",
     featureKeys: ["feat_ac", "feat_wifi", "feat_baby"],
   },
   {
@@ -285,7 +285,7 @@ export const vehicleTypes = [
     maxPassengers: 3,
     maxLuggage: 3,
     pricePerKm: 1.15,
-    image: "https://media.base44.com/images/public/69f9fe03f147edc32575e815/3e7495004_generated_image.png",
+    image: "/images/vehicles/premium.png",
     featureKeys: ["feat_ac", "feat_wifi", "feat_baby"],
   },
   {
@@ -296,7 +296,7 @@ export const vehicleTypes = [
     maxPassengers: 5,
     maxLuggage: 5,
     pricePerKm: 1.15,
-    image: "https://media.base44.com/images/public/69f9fe03f147edc32575e815/6db18abaf_VK_Caddy_Maxi.jpg",
+    image: "/images/vehicles/vw-caddy-maxi.jpg",
     featureKeys: ["feat_ac", "feat_wifi", "feat_luggage", "feat_baby"],
   },
   {
@@ -307,7 +307,7 @@ export const vehicleTypes = [
     maxPassengers: 8,
     maxLuggage: 8,
     pricePerKm: 1.35,
-    image: "https://media.base44.com/images/public/69f9fe03f147edc32575e815/5e228dd60_Mercedes_vito.jpg",
+    image: "/images/vehicles/mercedes-vito.jpg",
     featureKeys: ["feat_ac", "feat_wifi", "feat_space", "feat_group", "feat_baby"],
   },
 ];

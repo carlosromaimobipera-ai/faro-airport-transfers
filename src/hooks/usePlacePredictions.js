@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 
 const MIN_QUERY_LENGTH = 3;
 const DEBOUNCE_MS = 350;
@@ -23,7 +23,7 @@ export default function usePlacePredictions(query) {
     setLoading(true);
 
     const timer = setTimeout(() => {
-      base44.functions
+      db.functions
         .invoke('getPlacePredictions', { input })
         .then(res => {
           if (!active) return;

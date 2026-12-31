@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,18 +20,18 @@ export default function DriverUnavailabilityManager() {
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['drivers'],
-    queryFn: () => base44.entities.Driver.list('name'),
+    queryFn: () => db.entities.Driver.list('name'),
   });
 
   const { data: unavailabilities = [] } = useQuery({
     queryKey: ['driver-unavailabilities'],
-    queryFn: () => base44.entities.DriverUnavailability.list('-date_from', 200),
+    queryFn: () => db.entities.DriverUnavailability.list('-date_from', 200),
   });
 
   const createMutation = useMutation({
     mutationFn: (data) => {
       const driver = drivers.find(d => d.id === data.driver_id);
-      return base44.entities.DriverUnavailability.create({
+      return db.entities.DriverUnavailability.create({
         ...data,
         driver_name: driver?.name || '',
       });
@@ -44,7 +44,7 @@ export default function DriverUnavailabilityManager() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.DriverUnavailability.delete(id),
+    mutationFn: (id) => db.entities.DriverUnavailability.delete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['driver-unavailabilities'] }),
   });
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/db';
+import { auth } from '@/lib/auth';
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ShieldOff, CheckCircle2 } from 'lucide-react';
@@ -25,9 +26,9 @@ export default function ClearPersonalDataSection({ userEmail }) {
   const handleClear = async () => {
     setIsClearing(true);
     // Find all bookings for this user and anonymize personal fields
-    const bookings = await base44.entities.Booking.filter({ customer_email: userEmail });
+    const bookings = await db.entities.Booking.filter({ customer_email: userEmail });
     await Promise.all(bookings.map(b =>
-      base44.entities.Booking.update(b.id, {
+      db.entities.Booking.update(b.id, {
         customer_name: 'Anónimo',
         customer_email: 'removed@removed.com',
         customer_phone: '',
@@ -37,7 +38,7 @@ export default function ClearPersonalDataSection({ userEmail }) {
       })
     ));
     // Also update the user profile
-    await base44.auth.updateMe({ full_name: 'Anónimo', phone: '' });
+    await auth.updateMe({ full_name: 'Anónimo', phone: '' });
     setIsClearing(false);
     setDone(true);
     setShowDialog(false);
